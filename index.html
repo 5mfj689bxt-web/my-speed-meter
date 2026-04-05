@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>チャリメー太</title>
+    <style>
+        body {
+            background-color: #1a1a1a;
+            color: #00ff00;
+            font-family: 'Arial', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+        }
+        #speed-container { text-align: center; }
+        #speed { font-size: 120px; font-weight: bold; margin: 0; }
+        .unit { font-size: 30px; }
+        #status { color: #888; margin-top: 20px; font-size: 14px; }
+        button {
+            padding: 15px 30px;
+            font-size: 18px;
+            background: #00ff00;
+            color: #000;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="speed-container">
+        <p>SPEED</p>
+        <div id="speed">0.0</div>
+        <div class="unit">km/h</div>
+    </div>
+
+    <p id="status">ボタンを押して開始してください</p>
+    <button id="startBtn">計測開始</button>
+
+    <script>
+        const speedDisplay = document.getElementById('speed');
+        const statusDisplay = document.getElementById('status');
+        const startBtn = document.getElementById('startBtn');
+
+        let watchId = null;
+
+        startBtn.addEventListener('click', () => {
+            if (watchId !== null) return;
+
+            statusDisplay.innerText = "GPSを探しています...";
+            
+            // GPS計測の開始
+            watchId = navigator.geolocation.watchPosition(
+                (position) => {
+                    statusDisplay.innerText = "計測中...";
+                    
+                    // 速度(m/s)を取得
+                    let speed = position.coords.speed;
+                    
+                    if (speed !== null && speed > 0) {
+                        // 時速に変換 (m/s * 3.6)
+                        let kmh = (speed * 3.6).toFixed(1);
+                        speedDisplay.innerText = kmh;
+                    } else {
+                        speedDisplay.innerText = "0.0";
+                    }
+                },
+                (error) => {
+                    statusDisplay.innerText = "エラー: " + error.message;
+                },
+                {
+                    enableHighAccuracy: true, // 高精度モード（GPS必須）
+                    maximumAge: 0,
+                    timeout: 5000
+                }
+            );
+            
+            startBtn.style.display = 'none'; // 開始後はボタンを隠す
+        });
+    </script>
+</body>
+</html>
